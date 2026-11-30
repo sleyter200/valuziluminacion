@@ -8,11 +8,11 @@
   const dots = [...controls.querySelectorAll('[data-hero-slide]')];
   const rotate = controls.querySelector('[data-rotate]');
   const announcement = carousel.querySelector('[data-hero-announcement]');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const slideDuration = 7800;
+  const slideArea = carousel.querySelector('.hero-frames');
+  const slideDuration = 5000;
   let active = 0;
-  let rotating = !reducedMotion.matches;
-  let isHovered = false;
+  let rotating = true;
+  let focusPausesRotation = false;
   let inView = true;
   let timer;
   let touchStart;
@@ -35,7 +35,7 @@
 
   function scheduleRotation() {
     clearTimeout(timer);
-    if (!rotating || isHovered || !inView || document.hidden) return;
+    if (!rotating || focusPausesRotation || !inView || document.hidden) return;
 
     timer = setTimeout(() => {
       showSlide(active + 1);
@@ -53,17 +53,19 @@
   }
 
   function selectSlide(index) {
-    setRotation(false);
     showSlide(index);
     announcement.textContent = frames[active].getAttribute('aria-label');
+    scheduleRotation();
   }
 
   controls.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
 
-    if (button === rotate) setRotation(!rotating);
-    else if (button.hasAttribute('data-previous')) selectSlide(active - 1);
+    if (button === rotate) {
+      if (!rotating) focusPausesRotation = false;
+      setRotation(!rotating);
+    } else if (button.hasAttribute('data-previous')) selectSlide(active - 1);
     else if (button.hasAttribute('data-next')) selectSlide(active + 1);
     else selectSlide(Number(button.dataset.heroSlide));
   });
@@ -76,21 +78,15 @@
   });
 
   carousel.addEventListener('focusin', event => {
-    if (event.target.matches(':focus-visible') && !carousel.contains(event.relatedTarget)) setRotation(false);
-  });
-
-  carousel.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse') return;
-    isHovered = true;
+    focusPausesRotation = slideArea.contains(event.target) || event.target.matches(':focus-visible');
     scheduleRotation();
   });
-  carousel.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'mouse') return;
-    isHovered = false;
+  carousel.addEventListener('focusout', event => {
+    if (carousel.contains(event.relatedTarget)) return;
+    focusPausesRotation = false;
     scheduleRotation();
   });
 
-  const slideArea = carousel.querySelector('.hero-frames');
   slideArea.addEventListener('pointerdown', event => {
     if (event.pointerType !== 'touch' || !event.isPrimary || event.target.closest('a')) return;
     touchStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -107,9 +103,6 @@
   slideArea.addEventListener('pointercancel', () => { touchStart = undefined; });
 
   document.addEventListener('visibilitychange', scheduleRotation);
-  reducedMotion.addEventListener('change', event => {
-    if (event.matches) setRotation(false);
-  });
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;

@@ -11,12 +11,12 @@
   <meta property="og:image" content="https://valuziluminacion.netlify.app/assets/hero.webp">
   <title>VALUZILUMINACION | Iluminación en Quito</title>
   <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="estilos-colecciones.css">
+  <link rel="stylesheet" href="estilos-cafe.css">
   <link rel="stylesheet" href="portada-carrusel.css">
   <link rel="preload" href="assets/hero.webp" as="image">
-  <script src="catalogo-formas.js" defer></script>
-  <script src="tienda-formas.js" defer></script>
-  <script src="portada-carrusel.js" defer></script>
+  <script src="catalogo-tonos.js" defer></script>
+  <script src="tienda-tonos.js" defer></script>
+  <script src="portada-automatica.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#catalogo">Saltar al catálogo</a>
@@ -115,7 +115,7 @@
     </div>
     <section id="catalogo" class="catalog section shell" aria-labelledby="catalog-title">
       <div class="catalog-heading">
-        <div><p class="eyebrow"><span></span> CATÁLOGO</p><h2 id="catalog-title">Encuentra tu luz</h2><p class="section-intro">Compara luminarias y accesorios por categoría, tono de luz o precio.</p><p class="catalog-note">Precios de referencia en USD. Confirma disponibilidad con ventas. Imágenes ilustrativas.</p></div>
+        <div><p class="eyebrow"><span></span> CATÁLOGO</p><h2 id="catalog-title">Encuentra tu luz</h2><p class="section-intro">Compara luminarias y accesorios por categoría, tono de luz o precio.</p><p class="catalog-note">Precios de referencia en USD. Confirma los tonos y la disponibilidad al cotizar. Imágenes ilustrativas.</p></div>
         <label class="search"><span data-icon="search" aria-hidden="true"></span><span class="sr-only">Buscar productos</span><input type="search" id="product-search" placeholder="Buscar productos…"></label>
       </div>
       <div class="collections" aria-label="Colecciones destacadas">
@@ -132,7 +132,7 @@
       <div class="sort-row">
         <p id="result-count" role="status"></p>
         <div class="catalog-controls">
-          <label><span class="sr-only">Filtrar por tono de luz</span><select id="light-tone"><option value="">Todos los tonos</option><option value="3000">Luz cálida</option><option value="4000">Luz neutra</option><option value="6500">Luz fría</option><option value="RGB">Multicolor</option></select><span data-icon="chevron" aria-hidden="true"></span></label>
+          <label><span class="sr-only">Filtrar por tono de luz</span><select id="light-tone"><option value="">Todos los tonos</option><option value="3000">Amarilla cálida</option><option value="4000">Blanca neutra</option><option value="6500">Blanca fría</option><option value="RGB">Multicolor</option></select><span data-icon="chevron" aria-hidden="true"></span></label>
           <div class="collection-filters" id="collection-filters" hidden></div>
           <label><span class="sr-only">Ordenar catálogo</span><select id="sort"><option value="featured">Destacados</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="name">Nombre A–Z</option></select><span data-icon="chevron" aria-hidden="true"></span></label>
         </div>

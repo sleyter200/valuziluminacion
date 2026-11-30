@@ -8,7 +8,7 @@ const catalogo = [
   {
     id: 'VL-102', categoria: 'Paneles y spots', nombre: 'Panel LED redondo 18 W', precio: 5.60,
     imagen: 'panel', resumen: 'Empotrable · Luz fría 6500 K',
-    descripcion: 'Panel de perfil delgado para empotrar en el techo. Su luz fría se adapta a cocinas, áreas de trabajo y otros espacios que requieren buena visibilidad.',
+    descripcion: 'Panel de perfil delgado para empotrar en el techo. La versión blanca sirve para cocinas y áreas de trabajo, y la amarilla queda bien en salas o dormitorios.',
     ficha: [['Potencia', '18 W'], ['Temperatura de color', '6500 K'], ['Montaje', 'Empotrado']]
   },
   {
@@ -20,7 +20,7 @@ const catalogo = [
   {
     id: 'VL-104', categoria: 'Focos', nombre: 'Foco LED E27 9 W', precio: 2.25,
     imagen: 'foco', resumen: 'Rosca E27 · Luz cálida',
-    descripcion: 'Bombillo LED de uso cotidiano para luminarias compatibles con rosca E27. Su tono cálido da una luz suave a salas y dormitorios.',
+    descripcion: 'Bombillo LED de uso cotidiano para luminarias compatibles con rosca E27. Puedes consultar el tono de luz que mejor se adapte a tu espacio.',
     ficha: [['Potencia', '9 W'], ['Base', 'E27'], ['Tono', 'Cálido']]
   },
   {
@@ -254,7 +254,7 @@ const descripcionesFlorales = {
 const catalogoOriginal = {
   'VL-101': { tipo: 'colgante', palabras: 'colgante suspendido domo' },
   'VL-102': { tipo: 'panel', tono: 6500, palabras: 'slim panel downlight' },
-  'VL-103': { tipo: 'exterior', palabras: 'reflector proyector blanco' },
+  'VL-103': { tipo: 'exterior', tono: 6500, palabras: 'reflector proyector blanco' },
   'VL-104': { tipo: 'foco', tono: 3000, palabras: 'bombillo a60' },
   'VL-105': { tipo: 'aplique', tono: 3000, categoria: 'Apliques', palabras: 'exterior up down fachada' },
   'VL-106': { tipo: 'respaldo', palabras: 'doble cabezal apagón' },
@@ -284,3 +284,41 @@ const fotosDeReferencia = {
   'VL-215': 'floral-blanco-referencia',
   'VL-216': 'floral-rosado-referencia',
 };
+
+const tonosParaCotizar = {
+  3000: 'Amarilla cálida · 3000 K',
+  4000: 'Blanca neutra · 4000 K',
+  6500: 'Blanca fría · 6500 K',
+  RGB: 'Multicolor RGB',
+};
+
+const tonosDeBombillo = ['3000', '4000', '6500'];
+const familiasConOpcionesDeTono = new Set(['colgante', 'plafon', 'aplique', 'panel', 'spot', 'foco', 'tubo', 'exterior', 'lineal', 'industrial']);
+const familiasConBombilloIntercambiable = new Set(['colgante', 'apoyo', 'aplique', 'spot', 'exterior']);
+const modelosDeTonoFijo = new Set(['VL-147', 'VL-148']);
+
+for (const producto of catalogo) {
+  const tono = producto.tono ? String(producto.tono) : '';
+  producto.consultaBombillo = !tono && familiasConBombilloIntercambiable.has(producto.tipo)
+    && producto.ficha.some(([atributo, valor]) => atributo === 'Base' && ['E27', 'GU10'].includes(valor));
+  producto.tonos = [];
+  if (producto.consultaBombillo || (tono && tono !== 'RGB' && familiasConOpcionesDeTono.has(producto.tipo) && !modelosDeTonoFijo.has(producto.id))) {
+    producto.tonos = tonosDeBombillo;
+  } else if (tono) {
+    producto.tonos = [tono];
+  }
+  if (producto.tonos.length) {
+    producto.resumen = producto.resumen.split(' · ')
+      .filter(fragmento => !/^(?:luz (?:fría|cálida|neutra|blanca)|multicolor|[346][05]00 k)/i.test(fragmento))
+      .join(' · ');
+  }
+}
+
+const tiraDeCincoMetros = catalogo.find(producto => producto.id === 'VL-107');
+tiraDeCincoMetros.nombre = 'Tira LED para interior de 5 m';
+tiraDeCincoMetros.tonos = ['3000', '6500'];
+tiraDeCincoMetros.variantes = {
+  3000: { referencia: 'VL-107', imagen: 'tira' },
+  6500: { referencia: 'VL-177', imagen: 'tira-fria' },
+};
+catalogo.find(producto => producto.id === 'VL-177').esVarianteAgrupada = true;

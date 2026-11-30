@@ -30,6 +30,8 @@ const featuredProducts = new Set(['VL-101', 'VL-102', 'VL-103', 'VL-111', 'VL-12
 const pageSize = 16;
 const compactQuoteUrlLimit = 3500;
 const productsById = new Map(catalogo.map(product => [product.id, product]));
+const displayedProducts = catalogo.filter(product => !product.esVarianteAgrupada);
+const selectedTones = new Map();
 const formatPrice = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
 const phone = '593997528375';
 const cartKey = 'valuz-cotizacion-v1';
@@ -84,29 +86,69 @@ const familySearchTerms = {
   arbol: 'arboles arbolito arbolitos flores floral decoracion de interior interiores artificial cerezo',
 };
 
-const searchTerms = new Map(catalogo.map(product => [product.id, normalize([
+const searchTerms = new Map(displayedProducts.map(product => [product.id, normalize([
   product.id, product.nombre, product.categoria, product.tipo, product.resumen,
-  product.palabras, familySearchTerms[product.tipo], tonosCatalogo[product.tono], ...product.ficha.flat(),
+  product.palabras, familySearchTerms[product.tipo], ...product.tonos.map(tone => tonosParaCotizar[tone]),
+  ...Object.values(product.variantes ?? {}).map(variant => variant.referencia), ...product.ficha.flat(),
 ].join(' ')).split(' ')]));
 
 function whatsapp(message) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
+function cartLine(product, tone) {
+  return tone ? `${product.id}|${tone}` : product.id;
+}
+
+function toneFromCart(key) {
+  const [id, choice, extra] = key.split('|');
+  const product = productsById.get(id);
+  if (!product || extra !== undefined) return null;
+  if (id === 'VL-177') return { product: productsById.get('VL-107'), tone: '6500' };
+  const tone = choice ?? (product.tono ? String(product.tono) : '');
+  if (tone && !product.tonos.includes(tone)) return null;
+  return { product, tone };
+}
+
 function readCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(cartKey));
-    return Object.fromEntries(Object.entries(saved ?? {}).filter(([id, quantity]) =>
-      productsById.has(id) && Number.isInteger(quantity) && quantity > 0 && quantity <= maxQuantity
-    ));
+    const valid = {};
+    for (const [key, quantity] of Object.entries(saved ?? {})) {
+      const entry = toneFromCart(key);
+      if (!entry || !Number.isInteger(quantity) || quantity < 1 || quantity > maxQuantity) continue;
+      const line = cartLine(entry.product, entry.tone);
+      valid[line] = Math.min((valid[line] ?? 0) + quantity, maxQuantity);
+    }
+    return valid;
   } catch {
     return {};
   }
 }
 
+function selectedTone(product) {
+  const filtered = product.tonos.includes(lightTone.value) ? lightTone.value : '';
+  return selectedTones.get(product.id) ?? (filtered || (product.tono ? String(product.tono) : ''));
+}
+
+function variantImage(product, tone) {
+  return product.variantes?.[tone]?.imagen ?? product.imagen;
+}
+
+function tonePicker(product) {
+  const tone = selectedTone(product);
+  if (!product.tonos.length) return '';
+  if (product.tonos.length === 1) return `<p class="tone-fixed"><span class="tone-dot tone-${tone}" aria-hidden="true"></span>${tonosParaCotizar[tone]}</p>`;
+  const label = product.consultaBombillo ? 'Tono del bombillo' : 'Tono de luz';
+  const options = product.tonos.map(value => `<option value="${value}" ${value === tone ? 'selected' : ''}>${tonosParaCotizar[value]}</option>`).join('');
+  return `<label class="tone-picker"><span>${label}</span><select aria-label="${label} de ${product.nombre}" data-choose-tone="${product.id}">
+    ${product.consultaBombillo ? '<option value="">Sin preferencia</option>' : ''}${options}
+  </select>${icon('chevron')}</label>`;
+}
+
 function renderCollectionFilters() {
   const fields = collectionFilters[category] ?? [];
-  const collection = catalogo.filter(product => product.categoria === category);
+  const collection = displayedProducts.filter(product => product.categoria === category);
   extraFilters.innerHTML = fields.map(([key, label]) => {
     const values = collection.flatMap(product => product.ficha.filter(([field]) => field === key).map(([, value]) => value));
     const options = [...new Set(values)].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
@@ -125,9 +167,9 @@ function renderCollectionFilters() {
 function visibleProducts() {
   const words = normalize(search.value).split(' ').filter(Boolean);
   const extra = [...extraFilters.querySelectorAll('select')].filter(control => control.value);
-  const matches = catalogo.filter(product =>
+  const matches = displayedProducts.filter(product =>
     (category === 'Todo' || product.categoria === category)
-    && (!lightTone.value || String(product.tono) === lightTone.value)
+    && (!lightTone.value || product.tonos.includes(lightTone.value))
     && extra.every(control => product.ficha.some(([key, value]) => key === control.dataset.field && value === control.value))
     && words.every(word => searchTerms.get(product.id).some(term => term.startsWith(word)))
   );
@@ -170,14 +212,15 @@ function renderCatalog() {
     : `${total} ${total === 1 ? 'producto' : 'productos'}`;
   renderPages(totalPages);
   products.innerHTML = matches.length ? matches.map(product => `
-    <article class="product">
+    <article class="product" data-product="${product.id}">
       <button class="product-media${product.tipo === 'arbol' ? ' product-media-floral' : ''}" type="button" data-detail="${product.id}" aria-label="Ver ficha de ${product.nombre}">
-        <img src="assets/${product.imagen}.webp" alt="" width="414" height="414" loading="lazy">
+        <img src="assets/${variantImage(product, selectedTone(product))}.webp" alt="" width="414" height="414" loading="lazy" data-variant-image>
       </button>
       <div class="product-body">
         <p class="category-label">${product.categoria}</p>
         <h3><button type="button" class="product-title" data-detail="${product.id}">${product.nombre}</button></h3>
         <p class="product-meta">${product.resumen}</p>
+        ${tonePicker(product)}
         <div class="product-bottom">
           <span class="price">${formatPrice.format(product.precio)}</span>
           <button type="button" class="button outline" data-add="${product.id}" aria-label="Agregar ${product.nombre} a la cotización">${icon('plus')} Cotizar</button>
@@ -194,14 +237,17 @@ function renderCatalog() {
 
 function openProduct(product) {
   const referencePhoto = fotosDeReferencia[product.id];
+  const specs = product.ficha.filter(([label]) => !product.tonos.length || !['Tono','Tono de luz','Temperatura de color'].includes(label));
   detail.innerHTML = `
-    <article class="detail">
-      <img class="detail-image" src="assets/${product.imagen}.webp" alt="Imagen ilustrativa de ${product.nombre}" width="414" height="414">
+    <article class="detail" data-product="${product.id}">
+      <img class="detail-image" data-variant-image src="assets/${variantImage(product, selectedTone(product))}.webp" alt="Imagen ilustrativa de ${product.nombre}" width="414" height="414">
       <div class="detail-copy">
         <p class="category-label">${product.categoria} · ${product.id}</p>
         <h2 id="detail-title">${product.nombre}</h2>
         <p>${product.descripcion}</p>
-        <dl>${product.ficha.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+        <dl>${specs.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+        ${tonePicker(product)}
+        ${product.consultaBombillo ? `<p class="detail-note">El tono se consulta para un bombillo compatible. Confirma si viene incluido.</p>` : ''}
         <div class="detail-bottom">
           <span class="price">${formatPrice.format(product.precio)}</span>
           <button type="button" class="button primary" data-add="${product.id}">Agregar a cotización</button>
@@ -217,7 +263,7 @@ function openProduct(product) {
 }
 
 function entries() {
-  return Object.entries(cart).map(([id, quantity]) => ({ product: productsById.get(id), quantity }));
+  return Object.entries(cart).map(([key, quantity]) => ({ key, ...toneFromCart(key), quantity }));
 }
 
 function subtotal(items) {
@@ -226,7 +272,11 @@ function subtotal(items) {
 }
 
 function quoteMessage(items) {
-  const lines = items.map(({ product, quantity }) => `• ${quantity} × ${product.nombre} (${product.id})`);
+  const lines = items.map(({ product, tone, quantity }) => {
+    const ref = product.variantes?.[tone]?.referencia ?? product.id;
+    const option = tone ? ` — ${product.consultaBombillo ? 'Bombillo a consultar: ' : ''}${tonosParaCotizar[tone]}` : '';
+    return `• ${quantity} × ${product.nombre} (${ref})${option}`;
+  });
   return ['Hola, VALUZILUMINACION. Quisiera cotizar estos productos:', '', ...lines, '', '¿Me confirman el precio final, la disponibilidad y las opciones de entrega?', `Subtotal orientativo: ${subtotal(items)}`].join('\n');
 }
 
@@ -243,20 +293,24 @@ function renderQuote() {
     quoteItems.innerHTML = `<div class="quote-empty"><h3>Tu cotización está vacía</h3><p>Agrega productos para consultar precio y disponibilidad.</p><button type="button" class="button primary" data-browse>Explorar catálogo</button></div>`;
     return;
   }
-  quoteItems.innerHTML = items.map(({ product, quantity }) => `
-    <article class="quote-item" data-item="${product.id}">
-      <img src="assets/${product.imagen}.webp" alt="" width="70" height="65">
+  quoteItems.innerHTML = items.map(({ key, product, tone, quantity }) => {
+    const title = tone ? `${product.nombre}, ${tonosParaCotizar[tone]}` : product.nombre;
+    return `
+    <article class="quote-item" data-item="${key}">
+      <img src="assets/${variantImage(product, tone)}.webp" alt="" width="70" height="65">
       <div>
         <h3>${product.nombre}</h3>
+        ${tone ? `<p class="item-tone">${product.consultaBombillo ? 'Bombillo a consultar · ' : ''}${tonosParaCotizar[tone]}</p>` : ''}
         <p class="item-price">${formatPrice.format(product.precio)} por unidad</p>
         <div class="quote-item-controls">
-          <button class="qty" type="button" data-step="-1" aria-disabled="${quantity === 1}" aria-label="Reducir cantidad de ${product.nombre}">${icon('minus')}</button>
-          <output aria-label="Cantidad de ${product.nombre}">${quantity}</output>
-          <button class="qty" type="button" data-step="1" aria-disabled="${quantity === maxQuantity}" aria-label="Aumentar cantidad de ${product.nombre}">${icon('plus')}</button>
-          <button class="remove-item" type="button" data-remove aria-label="Quitar ${product.nombre}">Quitar</button>
+          <button class="qty" type="button" data-step="-1" aria-disabled="${quantity === 1}" aria-label="Reducir cantidad de ${title}">${icon('minus')}</button>
+          <output aria-label="Cantidad de ${title}">${quantity}</output>
+          <button class="qty" type="button" data-step="1" aria-disabled="${quantity === maxQuantity}" aria-label="Aumentar cantidad de ${title}">${icon('plus')}</button>
+          <button class="remove-item" type="button" data-remove aria-label="Quitar ${title}">Quitar</button>
         </div>
       </div>
-    </article>`).join('');
+    </article>`;
+  }).join('');
   quoteTotal.textContent = subtotal(items);
   const quoteUrl = whatsapp(quoteMessage(items));
   const longQuote = quoteUrl.length > compactQuoteUrlLimit;
@@ -287,18 +341,20 @@ function announce(message) {
 }
 
 function addProduct(button) {
-  const id = button.dataset.add;
-  const quantity = cart[id] || 0;
+  const product = productsById.get(button.dataset.add);
+  const tone = selectedTone(product);
+  const key = cartLine(product, tone);
+  const quantity = cart[key] || 0;
   if (quantity === maxQuantity) {
     if (button.closest('dialog')) button.textContent = 'Máximo 99 unidades';
     else announce('Puedes cotizar hasta 99 unidades por producto.');
     return;
   }
-  setQuantity(id, quantity + 1);
+  setQuantity(key, quantity + 1);
   if (button.closest('dialog')) {
     button.textContent = `Agregado (${quantity + 1})`;
   } else {
-    announce(`${productsById.get(id).nombre} agregado a tu cotización.`);
+    announce(`${product.nombre}${tone ? ` · ${tonosParaCotizar[tone]}` : ''} agregado a tu cotización.`);
   }
 }
 
@@ -332,7 +388,7 @@ function selectCategory(name, { clearSearch = false, syncUrl = true } = {}) {
 }
 
 filters.innerHTML = categories.map(name => {
-  const count = name === 'Todo' ? catalogo.length : catalogo.filter(product => product.categoria === name).length;
+  const count = name === 'Todo' ? displayedProducts.length : displayedProducts.filter(product => product.categoria === name).length;
   return `<button class="filter" type="button" data-category="${name}">${name}<span aria-hidden="true">${count}</span></button>`;
 }).join('');
 filters.addEventListener('click', event => {
@@ -351,7 +407,25 @@ pagination.addEventListener('click', event => {
 resultCount.tabIndex = -1;
 search.addEventListener('search', resetPage);
 search.addEventListener('input', resetPage);
-lightTone.addEventListener('change', resetPage);
+lightTone.addEventListener('change', () => {
+  selectedTones.clear();
+  resetPage();
+});
+document.addEventListener('change', event => {
+  const control = event.target.closest('[data-choose-tone]');
+  if (!control) return;
+  const product = productsById.get(control.dataset.chooseTone);
+  const tone = control.value;
+  if (!(product.tonos.includes(tone) || (tone === '' && product.consultaBombillo))) return;
+  selectedTones.set(product.id, tone);
+  document.querySelectorAll(`[data-product="${product.id}"]`).forEach(card => {
+    const picker = card.querySelector('[data-choose-tone]');
+    if (picker && picker !== control) picker.value = tone;
+    card.querySelector('[data-variant-image]').src = `assets/${variantImage(product, tone)}.webp`;
+    const modalButton = card.matches('.detail') ? card.querySelector('[data-add]') : null;
+    if (modalButton) modalButton.textContent = 'Agregar a cotización';
+  });
+});
 extraFilters.addEventListener('change', resetPage);
 window.addEventListener('popstate', () => {
   const fromUrl = categoryFromUrl();
