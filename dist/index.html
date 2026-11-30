@@ -12,9 +12,11 @@
   <title>VALUZILUMINACION | Iluminación en Quito</title>
   <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="estilos-colecciones.css">
+  <link rel="stylesheet" href="portada-carrusel.css">
   <link rel="preload" href="assets/hero.webp" as="image">
   <script src="catalogo-formas.js" defer></script>
   <script src="tienda-formas.js" defer></script>
+  <script src="portada-carrusel.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#catalogo">Saltar al catálogo</a>
@@ -33,15 +35,76 @@
     </div>
   </header>
   <main id="inicio">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="shell hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow"><span></span> ILUMINACIÓN EN QUITO</p>
-          <h1 id="hero-title">Luz que transforma<br> <em>tus espacios.</em></h1>
-          <p class="hero-description">Lámparas decorativas y soluciones LED para el hogar, exteriores, comercios y proyectos industriales.</p>
-          <div class="hero-actions"><a class="button primary" href="#catalogo">Explorar catálogo</a><a class="button outline-light" href="#contacto">Hablar con ventas</a></div>
+    <section class="hero hero-carousel" aria-roledescription="carrusel" aria-label="Colecciones de VALUZILUMINACION" data-hero-carousel>
+      <div class="hero-frames">
+        <article class="hero-frame is-current" role="group" aria-roledescription="diapositiva" aria-label="1 de 4 · Iluminación en Quito">
+          <img class="hero-image" src="assets/hero.webp" alt="" fetchpriority="high" decoding="async">
+          <div class="shell hero-inner">
+            <div class="hero-copy">
+              <p class="eyebrow"><span></span> ILUMINACIÓN EN QUITO</p>
+              <h1 class="hero-title" id="hero-title">Luz que transforma<br> <em>tus espacios.</em></h1>
+              <p class="hero-description">Lámparas decorativas y soluciones LED para el hogar, exteriores, comercios y proyectos industriales.</p>
+              <div class="hero-actions"><a class="button primary" href="#catalogo" data-filter-link="Todo">Explorar catálogo</a><a class="button outline-light" href="#contacto">Hablar con ventas</a></div>
+            </div>
+          </div>
+        </article>
+        <article class="hero-frame hero-frame-trees" role="group" aria-roledescription="diapositiva" aria-label="2 de 4 · Árboles decorativos" aria-hidden="true" inert>
+          <img class="hero-image" src="assets/portada-arboles.webp" alt="" fetchpriority="low" decoding="async">
+          <div class="shell hero-inner">
+            <div class="hero-copy">
+              <p class="eyebrow"><span></span> DECORACIÓN PARA HOGAR Y EVENTOS</p>
+              <h2 class="hero-title">Árboles <em>en flor.</em></h2>
+              <p class="hero-description">Árboles florales de piso en distintas alturas, colores y formas para salas, recibidores y eventos.</p>
+              <div class="hero-actions"><a class="button primary" href="?categoria=arboles-decorativos#catalogo" data-filter-link="Árboles decorativos">Ver árboles decorativos</a></div>
+            </div>
+          </div>
+        </article>
+        <article class="hero-frame hero-frame-profiles" role="group" aria-roledescription="diapositiva" aria-label="3 de 4 · Perfiles para cintas LED" aria-hidden="true" inert>
+          <img class="hero-image" src="assets/portada-perfiles.webp" alt="" fetchpriority="low" decoding="async">
+          <div class="shell hero-inner">
+            <div class="hero-copy">
+              <p class="eyebrow"><span></span> PERFILES PARA CINTAS LED</p>
+              <h2 class="hero-title">Luz <em>entre líneas.</em></h2>
+              <p class="hero-description">Perfiles de aluminio empotrables, sobrepuestos y angulares para muebles, paredes y techos.</p>
+              <div class="hero-actions"><a class="button primary" href="?categoria=perfiles-para-cintas-led#catalogo" data-filter-link="Perfiles para cintas LED">Ver perfiles para cintas LED</a></div>
+            </div>
+          </div>
+        </article>
+        <article class="hero-frame hero-frame-projects" role="group" aria-roledescription="diapositiva" aria-label="4 de 4 · Iluminación para proyectos" aria-hidden="true" inert>
+          <img class="hero-image" src="assets/proyecto.webp" alt="" fetchpriority="low" decoding="async">
+          <div class="shell hero-inner">
+            <div class="hero-copy">
+              <p class="eyebrow"><span></span> ILUMINACIÓN PARA PROYECTOS</p>
+              <h2 class="hero-title">La luz de<br> <em>tu negocio.</em></h2>
+              <p class="hero-description">Iluminación para locales, restaurantes y obras. Cuéntanos qué equipos y cantidades necesitas.</p>
+              <div class="hero-actions"><a class="button primary" href="#proyectos">Ver soluciones para proyectos</a><a class="button outline-light" href="?categoria=comercial-e-industrial#catalogo" data-filter-link="Comercial e industrial">Ver luminarias comerciales</a></div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="hero-control-layer" hidden>
+        <div class="shell">
+          <div class="hero-controls" role="group" aria-label="Controles de la portada">
+            <button class="hero-control hero-rotate" type="button" data-rotate aria-label="Pausar presentación automática">
+              <svg class="hero-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"></path></svg>
+              <svg class="hero-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"></path></svg>
+            </button>
+            <button class="hero-control" type="button" data-previous aria-label="Presentación anterior">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>
+            </button>
+            <div class="hero-dots">
+              <button type="button" class="hero-dot" data-hero-slide="0" aria-label="Ir a Iluminación en Quito" aria-current="true"></button>
+              <button type="button" class="hero-dot" data-hero-slide="1" aria-label="Ir a Árboles decorativos"></button>
+              <button type="button" class="hero-dot" data-hero-slide="2" aria-label="Ir a Perfiles para cintas LED"></button>
+              <button type="button" class="hero-dot" data-hero-slide="3" aria-label="Ir a Iluminación para proyectos"></button>
+            </div>
+            <button class="hero-control" type="button" data-next aria-label="Siguiente presentación">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+            </button>
+          </div>
         </div>
       </div>
+      <span class="sr-only" aria-live="polite" data-hero-announcement></span>
     </section>
     <div class="quick-strip">
       <div class="shell quick-inner">
