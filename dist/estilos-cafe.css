@@ -107,6 +107,7 @@ h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.055em; }
 .product-meta { color: var(--subtle); font-size: .88rem; }
 .product-bottom { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 17px; }
 .price { color: var(--accent); font-size: 1.17rem; font-weight: 800; white-space: nowrap; }
+.price-on-request { font-size: .87rem; line-height: 1.2; white-space: normal; }
 .product-bottom .button { padding: 8px 11px; min-height: 39px; font-size: .85rem; }
 .product-bottom .button svg { width: 14px; height: 14px; }
 .catalog-note { margin-top: 7px; color: var(--subtle); font-size: .88rem; }
@@ -240,7 +241,7 @@ dialog::backdrop { background: #100d09a8; }
 .filter[aria-pressed="true"] span { color: #573a1f; }
 #result-count { scroll-margin-top: 12px; font-variant-numeric: tabular-nums; }
 .pagination { display: flex; align-items: center; justify-content: center; gap: 13px; margin: 28px 0 21px; }
-.page-numbers { display: flex; align-items: center; gap: 5px; }
+.page-numbers { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
 .pagination button { min-width: 40px; min-height: 42px; padding: 7px 11px; color: var(--ink); background: var(--field); border: 1px solid var(--border); border-radius: 6px; font-size: .87rem; font-weight: 640; }
 .pagination button:hover:not(:disabled), .pagination button[aria-current="page"] { color: var(--on-gold); background: var(--gold); border-color: var(--gold); }
 .pagination button:disabled { color: var(--subtle); border-color: var(--line); cursor: default; background: transparent; }

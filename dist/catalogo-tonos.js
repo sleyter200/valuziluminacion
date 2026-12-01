@@ -251,6 +251,107 @@ const descripcionesFlorales = {
   'Arco lateral': 'Un solo tronco curvo proyecta la copa rosada hacia un lado y dibuja un medio arco sobre una entrada o un espacio para fotos.',
 };
 
+const novedades = {
+  colgante: [
+    [226, 'Colgante lineal LED negro 48 W', null, 'colgante-lineal', 4000, { Potencia: '48 W', Montaje: 'Suspendido' }, 'isla comedor barra'],
+    [242, 'Colgante cónico dorado compacto', null, 'colgante-dorado', null, { Base: 'E27', Acabado: 'Dorado cepillado', Formato: 'Compacto' }, 'barra isla'],
+    [243, 'Colgante globo ahumado compacto E27', null, 'colgante-globo', null, { Base: 'E27', Pantalla: 'Vidrio ahumado', Formato: 'Compacto' }, 'mesa barra'],
+    [244, 'Colgante tipo tambor de tela grande', null, 'colgante-tela', null, { Base: 'E27', Pantalla: 'Tela beige', Formato: 'Grande' }, 'comedor pantalla'],
+    [245, 'Colgante lineal LED negro 60 W', null, 'colgante-lineal', 4000, { Potencia: '60 W', Montaje: 'Suspendido' }, 'mesa larga oficina'],
+  ],
+  apoyo: [
+    [246, 'Lámpara de pie trípode compacta', null, 'lampara-pie', null, { Base: 'E27', Pantalla: 'Tela beige', Formato: 'Compacto' }, 'sala lectura'],
+    [247, 'Lámpara de escritorio articulada compacta', null, 'escritorio', null, { Base: 'E27', Brazo: 'Articulado', Formato: 'Compacto' }, 'estudio lectura'],
+  ],
+  plafon: [
+    [227, 'Plafón LED redondo 12 W', null, 'plafon', 3000, { Potencia: '12 W', Montaje: 'Sobrepuesto' }],
+    [248, 'Plafón LED redondo 30 W', null, 'plafon', 6500, { Potencia: '30 W', Montaje: 'Sobrepuesto' }, 'techo'],
+    [249, 'Plafón LED redondo 36 W', null, 'plafon', 4000, { Potencia: '36 W', Montaje: 'Sobrepuesto' }, 'techo'],
+  ],
+  aplique: [
+    [228, 'Aplique LED cálido para espejo 10 W', null, 'luz-espejo', 3000, { Potencia: '10 W', Montaje: 'Pared' }, 'tocador'],
+    [250, 'Aplique LED negro bidireccional 6 W', null, 'aplique', 3000, { Potencia: '6 W', Distribución: 'Superior e inferior' }, 'pared up down'],
+    [251, 'Aplique LED blanco bidireccional 12 W', null, 'aplique-blanco', 4000, { Potencia: '12 W', Distribución: 'Superior e inferior' }, 'pared up down'],
+    [252, 'Aplique LED para espejo 24 W', null, 'luz-espejo', 4000, { Potencia: '24 W', Montaje: 'Pared' }, 'tocador'],
+    [253, 'Luz LED cálida para cuadros 12 W', null, 'luz-cuadro', 3000, { Potencia: '12 W', Montaje: 'Pared' }, 'galería arte'],
+  ],
+  panel: [
+    [229, 'Panel LED redondo empotrable 18 W cálido', null, 'panel', 3000, { Potencia: '18 W', Montaje: 'Empotrado' }, 'slim techo'],
+    [230, 'Panel LED cuadrado empotrable 18 W frío', null, 'panel-cuadrado', 6500, { Potencia: '18 W', Montaje: 'Empotrado' }, 'slim techo'],
+    [254, 'Panel LED redondo empotrable 9 W', null, 'panel', 4000, { Potencia: '9 W', Montaje: 'Empotrado' }, 'slim techo'],
+    [255, 'Panel LED redondo empotrable 15 W', null, 'panel', 6500, { Potencia: '15 W', Montaje: 'Empotrado' }, 'slim techo'],
+    [256, 'Panel LED cuadrado empotrable 3 W', null, 'panel-cuadrado', 3000, { Potencia: '3 W', Montaje: 'Empotrado' }, 'slim techo'],
+    [257, 'Panel LED cuadrado empotrable 9 W', null, 'panel-cuadrado', 4000, { Potencia: '9 W', Montaje: 'Empotrado' }, 'slim techo'],
+    [258, 'Downlight LED sobrepuesto 24 W', null, 'downlight', 4000, { Potencia: '24 W', Montaje: 'Sobrepuesto' }, 'ojo de buey techo'],
+  ],
+  spot: [
+    [231, 'Spot LED de riel negro 15 W', null, 'spot-riel-20', 3000, { Potencia: '15 W', Montaje: 'Riel' }, 'dirigible vitrina'],
+    [259, 'Ojo de buey LED orientable 9 W', null, 'spot-empotrado', 3000, { Potencia: '9 W', Montaje: 'Empotrado' }, 'dirigible downlight'],
+    [260, 'Spot LED de riel negro 30 W', null, 'spot-riel-20', 4000, { Potencia: '30 W', Montaje: 'Riel' }, 'vitrina dirigible'],
+    [261, 'Spot LED de riel negro 7 W', null, 'spot-riel-10', 3000, { Potencia: '7 W', Montaje: 'Riel' }, 'vitrina dirigible'],
+  ],
+  foco: [
+    [232, 'Foco LED E27 9 W neutro', null, 'foco', 4000, { Potencia: '9 W', Base: 'E27' }, 'bombillo a60'],
+    [233, 'Foco dicroico LED GU10 6 W neutro', null, 'gu10', 4000, { Potencia: '6 W', Base: 'GU10' }, 'par16'],
+    [262, 'Foco LED E27 5 W cálido', null, 'foco', 3000, { Potencia: '5 W', Base: 'E27' }, 'bombillo a60'],
+    [263, 'Foco LED E27 alta potencia 24 W', null, 'foco-potente', 4000, { Potencia: '24 W', Base: 'E27' }, 'bombillo'],
+    [264, 'Foco vela LED E14 7 W', null, 'vela', 4000, { Potencia: '7 W', Base: 'E14' }, 'lámpara decorativa'],
+    [265, 'Foco dicroico LED GU10 4 W cálido', null, 'gu10', 3000, { Potencia: '4 W', Base: 'GU10' }, 'par16'],
+  ],
+  tubo: [
+    [266, 'Tubo LED T8 150 cm', null, 'tubo', 6500, { Longitud: '150 cm', Base: 'G13' }, 'taller oficina'],
+  ],
+  exterior: [
+    [234, 'Reflector LED exterior 50 W con sensor', null, 'reflector-sensor', 6500, { Potencia: '50 W', Encendido: 'Sensor de movimiento' }, 'proyector pir'],
+    [235, 'Baliza LED neutra para senderos', null, 'baliza', 4000, { Uso: 'Senderos', Montaje: 'Sobre el piso' }, 'jardín exterior'],
+    [267, 'Reflector LED exterior 20 W cálido', null, 'reflector', 3000, { Potencia: '20 W', Montaje: 'Soporte orientable' }, 'proyector jardín'],
+    [268, 'Reflector LED exterior 150 W', null, 'reflector-grande', 6500, { Potencia: '150 W', Montaje: 'Soporte orientable' }, 'proyector'],
+    [269, 'Set de 2 spots LED de jardín con estaca', null, 'estaca', 3000, { Contenido: '2 spots', Montaje: 'Estaca' }, 'jardín sendero'],
+    [270, 'Luz LED neutra empotrable de piso', null, 'empotrable-piso', 4000, { Montaje: 'Empotrado en piso', Uso: 'Senderos y fachadas' }, 'baliza'],
+    [271, 'Reflector LED exterior 70 W', null, 'reflector-grande', 6500, { Potencia: '70 W', Montaje: 'Soporte orientable' }, 'proyector'],
+  ],
+  solar: [
+    [236, 'Reflector solar LED 100 W', null, 'reflector-solar', 6500, { 'Potencia nominal': '100 W', Alimentación: 'Panel solar' }, 'proyector'],
+    [272, 'Reflector solar LED 20 W', null, 'reflector-solar', 6500, { 'Potencia nominal': '20 W', Alimentación: 'Panel solar' }, 'proyector'],
+    [273, 'Aplique solar cálido con sensor', null, 'solar-pared', 3000, { Alimentación: 'Solar', Encendido: 'Sensor de movimiento' }, 'pir acceso pared'],
+    [274, 'Set de 2 estacas solares LED', null, 'estaca-solar', 3000, { Contenido: '2 estacas', Uso: 'Jardín' }, 'sendero'],
+  ],
+  respaldo: [
+    [275, 'Foco LED de emergencia E27 9 W', null, 'foco-respaldo', 6500, { Potencia: '9 W', Base: 'E27', Respaldo: 'Batería' }, 'apagón recargable'],
+    [276, 'Barra compacta de emergencia de 24 LED', null, 'emergencia-lineal', 6500, { Formato: 'Barra compacta', LEDs: '24' }, 'apagón recargable'],
+  ],
+  decoracion: [
+    [237, 'Tira LED COB neutra 5 m', null, 'neon', 4000, { Longitud: '5 m', Efecto: 'Línea de luz continua' }, 'cinta muebles vitrinas'],
+    [277, 'Guirnalda de globos LED 5 m', null, 'guirnalda', 3000, { Longitud: '5 m', Formato: 'Globos colgantes' }, 'eventos ambiente'],
+    [278, 'Microguirnalda LED cálida 10 m', null, 'microguirnalda', 3000, { Longitud: '10 m', Formato: 'Hilo de luces' }, 'eventos ambiente'],
+    [279, 'Manguera LED neón flexible 3 m', null, 'neon', 4000, { Longitud: '3 m', Difusor: 'Flexible' }, 'línea luminosa'],
+  ],
+  perfilLed: [
+    [238, 'Perfil empotrable negro con aletas 1 m', null, 'perfil-empotrado-negro', null, { Longitud: '1 m', Montaje: 'Empotrado', Acabado: 'Negro' }],
+    [239, 'Perfil angular negro 45° de 1 m', null, 'perfil-angular-negro', null, { Longitud: '1 m', Montaje: 'Angular', Acabado: 'Negro', Ángulo: '45°' }, 'esquinero 45 grados'],
+    [280, 'Perfil sobrepuesto blanco 1 m', null, 'perfil-slim-blanco', null, { Longitud: '1 m', Montaje: 'Sobrepuesto', Acabado: 'Blanco' }],
+    [281, 'Perfil profundo con difusor opal 1 m', null, 'perfil-curvo', null, { Longitud: '1 m', Montaje: 'Sobrepuesto', Difusor: 'Opal' }],
+    [282, 'Perfil sin marco para gypsum 1 m', null, 'perfil-gypsum', null, { Longitud: '1 m', Montaje: 'Sin marco para gypsum', Acabado: 'Aluminio natural' }, 'trimless yeso pladur drywall'],
+  ],
+  arbol: [
+    [240, 'Árbol floral blanco de copa redonda 120 cm', null, 'floral-forma-redonda', null, { Altura: '120 cm', Color: 'Blanco', Forma: 'Copa redonda', Ambiente: 'Hogar', Formato: 'De piso' }, 'esférico topiario recibidor'],
+    [283, 'Árbol floral rosado columnar 120 cm', null, 'floral-forma-columnar', null, { Altura: '120 cm', Color: 'Rosado', Forma: 'Columnar', Ambiente: 'Hogar', Formato: 'De piso' }, 'estrecho recibidor'],
+    [284, 'Árbol floral lavanda multitronco 150 cm', null, 'floral-forma-multitronco', null, { Altura: '150 cm', Color: 'Lavanda', Forma: 'Multitronco', Ambiente: 'Eventos', Formato: 'De piso' }, 'lila morado recepción'],
+    [285, 'Árbol floral fucsia en cascada 160 cm', null, 'floral-forma-cascada', null, { Altura: '160 cm', Color: 'Fucsia', Forma: 'Cascada', Ambiente: 'Eventos', Formato: 'De piso' }, 'magenta rosado intenso boda'],
+  ],
+  lineal: [
+    [241, 'Regleta LED lineal 24 W', null, 'regleta', 4000, { Potencia: '24 W', Montaje: 'Sobrepuesto' }, 'oficina taller'],
+    [286, 'Luminaria LED hermética 18 W', null, 'hermetica', 6500, { Potencia: '18 W', Carcasa: 'Hermética' }, 'taller bodega'],
+  ],
+  industrial: [
+    [287, 'Campana LED industrial 75 W', null, 'campana', 6500, { Potencia: '75 W', Montaje: 'Suspendido' }, 'high bay ufo bodega'],
+  ],
+  accesorio: [
+    [288, 'Fuente LED 24 V 60 W', null, 'fuente', null, { Salida: '24 V CC', Potencia: '60 W' }, 'transformador driver'],
+    [289, 'Riel monofásico negro de 2 m', null, 'riel-solo', null, { Longitud: '2 m', Sistema: 'Monofásico' }, 'carril spots'],
+  ],
+};
+
 const catalogoOriginal = {
   'VL-101': { tipo: 'colgante', palabras: 'colgante suspendido domo' },
   'VL-102': { tipo: 'panel', tono: 6500, palabras: 'slim panel downlight' },
@@ -264,21 +365,25 @@ const catalogoOriginal = {
 };
 for (const product of catalogo) Object.assign(product, catalogoOriginal[product.id]);
 
-for (const [tipo, filas] of Object.entries(adicionales)) {
-  const [categoria, descripcion] = familiasCatalogo[tipo];
-  for (const [numero, nombre, precio, imagen, tono, datos, palabras = ''] of filas) {
-    const [primero, segundo] = Object.values(datos);
-    const tonoTexto = tonosCatalogo[tono];
-    const ficha = Object.entries(datos);
-    if (tonoTexto) ficha.push(['Tono de luz', tono === 'RGB' ? tonoTexto : `${tonoTexto} · ${tono} K`]);
-    catalogo.push({
-      id: `VL-${numero}`,
-      categoria, tipo, nombre, precio, imagen, tono, palabras, ficha,
-      descripcion: descripcionesFlorales[datos.Forma] ?? descripcion,
-      resumen: [primero, tonoTexto || segundo, tipo === 'arbol' ? datos.Ambiente : null].filter(Boolean).join(' · '),
-    });
+function agregarProductos(grupos, esNovedad = false) {
+  for (const [tipo, filas] of Object.entries(grupos)) {
+    const [categoria, descripcion] = familiasCatalogo[tipo];
+    for (const [numero, nombre, precio, imagen, tono, datos, palabras = ''] of filas) {
+      const [primero, segundo] = Object.values(datos);
+      const tonoTexto = tonosCatalogo[tono];
+      const ficha = Object.entries(datos);
+      if (tonoTexto) ficha.push(['Tono de luz', tono === 'RGB' ? tonoTexto : `${tonoTexto} · ${tono} K`]);
+      catalogo.push({
+        id: `VL-${numero}`,
+        categoria, tipo, nombre, precio, imagen, tono, palabras, ficha, esNovedad,
+        descripcion: descripcionesFlorales[datos.Forma] ?? descripcion,
+        resumen: [primero, tonoTexto || segundo, tipo === 'arbol' ? datos.Ambiente : null].filter(Boolean).join(' · '),
+      });
+    }
   }
 }
+agregarProductos(adicionales);
+agregarProductos(novedades, true);
 
 const fotosDeReferencia = {
   'VL-215': 'floral-blanco-referencia',
@@ -302,7 +407,7 @@ for (const producto of catalogo) {
   producto.consultaBombillo = !tono && familiasConBombilloIntercambiable.has(producto.tipo)
     && producto.ficha.some(([atributo, valor]) => atributo === 'Base' && ['E27', 'GU10'].includes(valor));
   producto.tonos = [];
-  if (producto.consultaBombillo || (tono && tono !== 'RGB' && familiasConOpcionesDeTono.has(producto.tipo) && !modelosDeTonoFijo.has(producto.id))) {
+  if (producto.consultaBombillo || (tono && tono !== 'RGB' && !producto.esNovedad && familiasConOpcionesDeTono.has(producto.tipo) && !modelosDeTonoFijo.has(producto.id))) {
     producto.tonos = tonosDeBombillo;
   } else if (tono) {
     producto.tonos = [tono];

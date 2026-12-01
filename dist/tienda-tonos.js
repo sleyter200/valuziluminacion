@@ -21,7 +21,7 @@ function icon(name) {
 
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
 
-const categories = ['Todo', 'Lámparas', 'Apliques', 'Paneles y spots', 'Focos', 'Exterior', 'Solar', 'Emergencia', 'Decoración LED', 'Perfiles para cintas LED', 'Árboles decorativos', 'Comercial e industrial', 'Accesorios'];
+const categories = ['Todo', 'Novedades', 'Lámparas', 'Apliques', 'Paneles y spots', 'Focos', 'Exterior', 'Solar', 'Emergencia', 'Decoración LED', 'Perfiles para cintas LED', 'Árboles decorativos', 'Comercial e industrial', 'Accesorios'];
 const collectionFilters = {
   'Perfiles para cintas LED': [['Montaje', 'Todos los montajes'], ['Longitud', 'Todas las longitudes']],
   'Árboles decorativos': [['Color', 'Todos los colores'], ['Altura', 'Todas las alturas'], ['Ambiente', 'Todos los ambientes'], ['Forma', 'Todas las formas']],
@@ -33,6 +33,7 @@ const productsById = new Map(catalogo.map(product => [product.id, product]));
 const displayedProducts = catalogo.filter(product => !product.esVarianteAgrupada);
 const selectedTones = new Map();
 const formatPrice = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
+const priceOnRequest = 'Precio a consultar';
 const phone = '593997528375';
 const cartKey = 'valuz-cotizacion-v1';
 const maxQuantity = 99;
@@ -52,6 +53,7 @@ const quoteDialog = document.querySelector('#quote-dialog');
 const quoteItems = document.querySelector('#quote-items');
 const quoteSummary = document.querySelector('#quote-summary');
 const quoteTotal = document.querySelector('#quote-total');
+const quoteTotalLabel = document.querySelector('#quote-total-label');
 const quoteWhatsApp = document.querySelector('#quote-whatsapp');
 const quoteWhatsAppLabel = document.querySelector('#quote-whatsapp-label');
 const quoteInstructions = document.querySelector('#quote-instructions');
@@ -79,6 +81,21 @@ function categorySlug(name) {
 function categoryFromUrl() {
   const slug = new URLSearchParams(location.search).get('categoria');
   return categories.find(name => categorySlug(name) === slug) ?? 'Todo';
+}
+
+function matchesCategory(product, name) {
+  if (name === 'Todo') return true;
+  if (name === 'Novedades') return product.esNovedad;
+  return product.categoria === name;
+}
+
+function productPrice(product) {
+  return product.precio === null ? priceOnRequest : formatPrice.format(product.precio);
+}
+
+function comparePrices(a, b, direction) {
+  return Number(a.precio === null) - Number(b.precio === null)
+    || direction * ((a.precio ?? 0) - (b.precio ?? 0));
 }
 
 const familySearchTerms = {
@@ -168,14 +185,14 @@ function visibleProducts() {
   const words = normalize(search.value).split(' ').filter(Boolean);
   const extra = [...extraFilters.querySelectorAll('select')].filter(control => control.value);
   const matches = displayedProducts.filter(product =>
-    (category === 'Todo' || product.categoria === category)
+    matchesCategory(product, category)
     && (!lightTone.value || product.tonos.includes(lightTone.value))
     && extra.every(control => product.ficha.some(([key, value]) => key === control.dataset.field && value === control.value))
     && words.every(word => searchTerms.get(product.id).some(term => term.startsWith(word)))
   );
   const comparisons = {
-    asc: (a, b) => a.precio - b.precio,
-    desc: (a, b) => b.precio - a.precio,
+    asc: (a, b) => comparePrices(a, b, 1),
+    desc: (a, b) => comparePrices(a, b, -1),
     name: (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
     featured: (a, b) => Number(featuredProducts.has(b.id)) - Number(featuredProducts.has(a.id)),
   };
@@ -222,7 +239,7 @@ function renderCatalog() {
         <p class="product-meta">${product.resumen}</p>
         ${tonePicker(product)}
         <div class="product-bottom">
-          <span class="price">${formatPrice.format(product.precio)}</span>
+          <span class="price${product.precio === null ? ' price-on-request' : ''}">${productPrice(product)}</span>
           <button type="button" class="button outline" data-add="${product.id}" aria-label="Agregar ${product.nombre} a la cotización">${icon('plus')} Cotizar</button>
         </div>
       </div>
@@ -249,10 +266,12 @@ function openProduct(product) {
         ${tonePicker(product)}
         ${product.consultaBombillo ? `<p class="detail-note">El tono se consulta para un bombillo compatible. Confirma si viene incluido.</p>` : ''}
         <div class="detail-bottom">
-          <span class="price">${formatPrice.format(product.precio)}</span>
+          <span class="price${product.precio === null ? ' price-on-request' : ''}">${productPrice(product)}</span>
           <button type="button" class="button primary" data-add="${product.id}">Agregar a cotización</button>
         </div>
-        <p class="detail-note">Especificaciones y precio de referencia. Confirma el modelo disponible.</p>
+        <p class="detail-note">${product.precio === null
+          ? 'Confirma el modelo, el precio y la disponibilidad con ventas.'
+          : 'Especificaciones y precio de referencia. Confirma el modelo disponible.'}</p>
         ${referencePhoto ? `<details class="detail-reference"><summary>Ver foto de referencia</summary>
           <img src="assets/${referencePhoto}.webp" alt="Foto de referencia de la floración del ${product.nombre}" width="690" height="920" loading="lazy">
         </details>` : ''}
@@ -267,8 +286,13 @@ function entries() {
 }
 
 function subtotal(items) {
-  const cents = items.reduce((total, { product, quantity }) => total + Math.round(product.precio * 100) * quantity, 0);
-  return formatPrice.format(cents / 100);
+  const priced = items.filter(({ product }) => product.precio !== null);
+  if (!priced.length) return null;
+  const cents = priced.reduce((total, { product, quantity }) => total + Math.round(product.precio * 100) * quantity, 0);
+  return {
+    label: priced.length === items.length ? 'Subtotal orientativo' : 'Subtotal de productos con precio',
+    value: formatPrice.format(cents / 100),
+  };
 }
 
 function quoteMessage(items) {
@@ -277,7 +301,10 @@ function quoteMessage(items) {
     const option = tone ? ` — ${product.consultaBombillo ? 'Bombillo a consultar: ' : ''}${tonosParaCotizar[tone]}` : '';
     return `• ${quantity} × ${product.nombre} (${ref})${option}`;
   });
-  return ['Hola, VALUZILUMINACION. Quisiera cotizar estos productos:', '', ...lines, '', '¿Me confirman el precio final, la disponibilidad y las opciones de entrega?', `Subtotal orientativo: ${subtotal(items)}`].join('\n');
+  const total = subtotal(items);
+  const message = ['Hola, VALUZILUMINACION. Quisiera cotizar estos productos:', '', ...lines, '', '¿Me confirman el precio final, la disponibilidad y las opciones de entrega?'];
+  if (total) message.push(`${total.label}: ${total.value}`);
+  return message.join('\n');
 }
 
 function updateCount() {
@@ -301,7 +328,7 @@ function renderQuote() {
       <div>
         <h3>${product.nombre}</h3>
         ${tone ? `<p class="item-tone">${product.consultaBombillo ? 'Bombillo a consultar · ' : ''}${tonosParaCotizar[tone]}</p>` : ''}
-        <p class="item-price">${formatPrice.format(product.precio)} por unidad</p>
+        <p class="item-price">${productPrice(product)}${product.precio === null ? '' : ' por unidad'}</p>
         <div class="quote-item-controls">
           <button class="qty" type="button" data-step="-1" aria-disabled="${quantity === 1}" aria-label="Reducir cantidad de ${title}">${icon('minus')}</button>
           <output aria-label="Cantidad de ${title}">${quantity}</output>
@@ -311,7 +338,10 @@ function renderQuote() {
       </div>
     </article>`;
   }).join('');
-  quoteTotal.textContent = subtotal(items);
+  const total = subtotal(items);
+  quoteTotal.closest('.quote-total').hidden = !total;
+  quoteTotalLabel.textContent = total?.label ?? '';
+  quoteTotal.textContent = total?.value ?? '';
   const quoteUrl = whatsapp(quoteMessage(items));
   const longQuote = quoteUrl.length > compactQuoteUrlLimit;
   quoteWhatsApp.href = longQuote ? `https://wa.me/${phone}` : quoteUrl;
@@ -388,7 +418,7 @@ function selectCategory(name, { clearSearch = false, syncUrl = true } = {}) {
 }
 
 filters.innerHTML = categories.map(name => {
-  const count = name === 'Todo' ? displayedProducts.length : displayedProducts.filter(product => product.categoria === name).length;
+  const count = displayedProducts.filter(product => matchesCategory(product, name)).length;
   return `<button class="filter" type="button" data-category="${name}">${name}<span aria-hidden="true">${count}</span></button>`;
 }).join('');
 filters.addEventListener('click', event => {
