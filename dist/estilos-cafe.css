@@ -111,6 +111,7 @@ h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.055em; }
 .product-bottom .button { padding: 8px 11px; min-height: 39px; font-size: .85rem; }
 .product-bottom .button svg { width: 14px; height: 14px; }
 .catalog-note { margin-top: 7px; color: var(--subtle); font-size: .88rem; }
+.source-link { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
 .no-products { grid-column: 1 / -1; text-align: center; padding: 65px 20px; border: 1px dashed var(--border); border-radius: 10px; }
 .no-products p { margin: 6px 0 16px; color: var(--subtle); }
 .project-section { padding: 0 0 70px; }
@@ -327,8 +328,8 @@ dialog::backdrop { background: #100d09a8; }
   font-size: .83rem;
 }
 .tone-dot { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: #eee6d6; }
-.tone-3000 { background: #efb751; }
-.tone-6500 { background: #b8d4ed; }
+.tone-2700, .tone-3000 { background: #efb751; }
+.tone-5000, .tone-6000, .tone-6500 { background: #b8d4ed; }
 .tone-RGB { background: conic-gradient(#f58000,#d976ef,#649dfc,#62c895,#f58000); }
 .detail-copy .tone-picker, .detail-copy .tone-fixed { margin-bottom: 15px; }
 .item-tone { color: var(--accent); font-size: .84rem; }

@@ -386,14 +386,27 @@ agregarProductos(adicionales);
 agregarProductos(novedades, true);
 agregarProductos(ampliacionCatalogo, true);
 
+for (const producto of catalogoEcuador) {
+  catalogo.push({
+    ...producto,
+    categoria: familiasCatalogo[producto.tipo][0],
+    precio: null,
+    esNovedad: true,
+    ficha: [...producto.ficha, ['Referencia de origen', producto.origen.referencia]],
+  });
+}
+
 const fotosDeReferencia = {
   'VL-215': 'floral-blanco-referencia',
   'VL-216': 'floral-rosado-referencia',
 };
 
 const tonosParaCotizar = {
+  2700: 'Amarilla cálida · 2700 K',
   3000: 'Amarilla cálida · 3000 K',
   4000: 'Blanca neutra · 4000 K',
+  5000: 'Blanca · 5000 K',
+  6000: 'Blanca fría · 6000 K',
   6500: 'Blanca fría · 6500 K',
   RGB: 'Multicolor RGB',
 };

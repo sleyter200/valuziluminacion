@@ -21,7 +21,7 @@ function icon(name) {
 
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
 
-const categories = ['Todo', 'Novedades', 'Lámparas', 'Apliques', 'Paneles y spots', 'Focos', 'Exterior', 'Solar', 'Emergencia', 'Decoración LED', 'Perfiles para cintas LED', 'Árboles decorativos', 'Comercial e industrial', 'Accesorios'];
+const categories = ['Todo', 'Novedades', 'Referencias en Ecuador', 'Lámparas', 'Apliques', 'Paneles y spots', 'Focos', 'Exterior', 'Solar', 'Emergencia', 'Decoración LED', 'Perfiles para cintas LED', 'Árboles decorativos', 'Comercial e industrial', 'Accesorios'];
 const collectionFilters = {
   'Perfiles para cintas LED': [['Montaje', 'Todos los montajes'], ['Longitud', 'Todas las longitudes']],
   'Árboles decorativos': [['Color', 'Todos los colores'], ['Altura', 'Todas las alturas'], ['Ambiente', 'Todos los ambientes'], ['Forma', 'Todas las formas']],
@@ -47,6 +47,7 @@ const maxQuantity = 99;
 const filters = document.querySelector('#filters');
 const products = document.querySelector('#products');
 const resultCount = document.querySelector('#result-count');
+const ecuadorNote = document.querySelector('#ecuador-note');
 const search = document.querySelector('#product-search');
 const sort = document.querySelector('#sort');
 const lightTone = document.querySelector('#light-tone');
@@ -93,6 +94,7 @@ function categoryFromUrl() {
 function productsInCategory(name) {
   if (name === 'Todo') return displayedProducts;
   if (name === 'Novedades') return recentProducts;
+  if (name === 'Referencias en Ecuador') return displayedProducts.filter(product => product.origen);
   return displayedProducts.filter(product => product.categoria === name);
 }
 
@@ -123,14 +125,14 @@ const familySearchTerms = {
 
 const searchTerms = new Map(catalogo.map(product => [product.id, normalize([
   product.id, product.nombre, product.categoria, product.tipo, product.resumen,
-  product.palabras, familySearchTerms[product.tipo], ...product.tonos.map(tone => tonosParaCotizar[tone]),
+  product.palabras, product.origen?.comercio, familySearchTerms[product.tipo], ...product.tonos.map(tone => tonosParaCotizar[tone]),
   ...Object.values(product.variantes ?? {}).map(variant => variant.referencia), ...product.ficha.flat(),
 ].join(' ')).split(' ')]));
 
 function matchingVariants(model, words, extra) {
   const modelTerms = normalize(model.nombre).split(' ');
   return variantsOf(model).filter(variant =>
-    (!lightTone.value || variant.tonos.includes(lightTone.value))
+    (!lightTone.value || variant.tonos.some(tone => matchesToneFilter(tone, lightTone.value)))
     && extra.every(control => variant.ficha.some(([key, value]) => key === control.dataset.field && value === control.value))
     && words.every(word => modelTerms.some(term => term.startsWith(word))
       || searchTerms.get(variant.id).some(term => term.startsWith(word)))
@@ -172,12 +174,26 @@ function readCart() {
 }
 
 function selectedTone(product) {
-  const filtered = product.tonos.includes(lightTone.value) ? lightTone.value : '';
+  const filtered = product.tonos.find(tone => matchesToneFilter(tone, lightTone.value));
   return selectedTones.get(product.id) ?? (filtered || (product.tono ? String(product.tono) : ''));
 }
 
+function matchesToneFilter(tone, filter) {
+  return tone === filter
+    || (filter === '3000' && tone === '2700')
+    || (filter === '6500' && ['5000', '6000'].includes(tone));
+}
+
+function localImage(product, tone) {
+  return `assets/${product.variantes?.[tone]?.imagen ?? product.imagen}.webp`;
+}
+
 function variantImage(product, tone) {
-  return product.variantes?.[tone]?.imagen ?? product.imagen;
+  return product.origen?.foto ?? localImage(product, tone);
+}
+
+function imageFallback(product) {
+  return product.origen ? `data-image-fallback="${localImage(product)}"` : '';
 }
 
 function tonePicker(product) {
@@ -243,6 +259,7 @@ function renderPages(totalPages) {
 }
 
 function renderCatalog() {
+  ecuadorNote.hidden = category !== 'Referencias en Ecuador';
   filters.querySelectorAll('button').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.category === category));
   });
@@ -259,7 +276,7 @@ function renderCatalog() {
   products.innerHTML = matches.length ? matches.map(product => `
     <article class="product" ${product.opciones ? '' : `data-product="${product.id}"`}>
       <button class="product-media${product.tipo === 'arbol' ? ' product-media-floral' : ''}" type="button" data-detail="${product.id}" aria-label="Ver ficha de ${product.nombre}">
-        <img src="assets/${variantImage(product, selectedTone(product))}.webp" alt="" width="414" height="414" loading="lazy" data-variant-image>
+        <img src="${variantImage(product, selectedTone(product))}" alt="" width="414" height="414" loading="lazy" data-variant-image ${imageFallback(product)}>
       </button>
       <div class="product-body">
         <p class="category-label">${product.categoria}</p>
@@ -316,7 +333,7 @@ function openProduct(model, chosenVariant) {
   const specs = product.ficha.filter(([label]) => !product.tonos.length || !['Tono','Tono de luz','Temperatura de color'].includes(label));
   detail.innerHTML = `
     <article class="detail" data-product="${product.id}">
-      <img class="detail-image" data-variant-image src="assets/${variantImage(product, selectedTone(product))}.webp" alt="Imagen ilustrativa de ${model.nombre}" width="414" height="414">
+      <img class="detail-image" data-variant-image src="${variantImage(product, selectedTone(product))}" alt="Imagen ilustrativa de ${model.nombre}" width="414" height="414" ${imageFallback(product)}>
       <div class="detail-copy">
         <p class="category-label">${product.categoria} · ${product.id}</p>
         <h2 id="detail-title">${model.nombre}</h2>
@@ -332,6 +349,7 @@ function openProduct(model, chosenVariant) {
         <p class="detail-note">${product.precio === null
           ? 'Confirma el modelo, el precio y la disponibilidad con ventas.'
           : 'Especificaciones y precio de referencia. Confirma el modelo disponible.'}</p>
+        ${product.origen ? `<p class="detail-note"><a class="source-link" href="${product.origen.url}" target="_blank" rel="noopener noreferrer">Ver ficha en ${product.origen.comercio}</a>. Disponibilidad consultada el 1 de diciembre de 2026.</p>` : ''}
         ${referencePhoto ? `<details class="detail-reference"><summary>Ver foto de referencia</summary>
           <img src="assets/${referencePhoto}.webp" alt="Foto de referencia de la floración del ${product.nombre}" width="690" height="920" loading="lazy">
         </details>` : ''}
@@ -360,7 +378,8 @@ function quoteMessage(items) {
   const lines = items.map(({ product, tone, quantity }) => {
     const ref = product.variantes?.[tone]?.referencia ?? product.id;
     const option = tone ? ` — ${product.consultaBombillo ? 'Bombillo a consultar: ' : ''}${tonosParaCotizar[tone]}` : '';
-    return `• ${quantity} × ${product.nombre} (${ref})${option}`;
+    const sourceReference = product.origen ? ` · Ref. ${product.origen.referencia}` : '';
+    return `• ${quantity} × ${product.nombre} (${ref}${sourceReference})${option}`;
   });
   const total = subtotal(items);
   const message = ['Hola, VALUZILUMINACION. Quisiera cotizar estos productos:', '', ...lines, '', '¿Me confirman el precio final, la disponibilidad y las opciones de entrega?'];
@@ -385,7 +404,7 @@ function renderQuote() {
     const title = tone ? `${product.nombre}, ${tonosParaCotizar[tone]}` : product.nombre;
     return `
     <article class="quote-item" data-item="${key}">
-      <img src="assets/${variantImage(product, tone)}.webp" alt="" width="70" height="65">
+      <img src="${variantImage(product, tone)}" alt="" width="70" height="65" ${imageFallback(product)}>
       <div>
         <h3>${product.nombre}</h3>
         ${tone ? `<p class="item-tone">${product.consultaBombillo ? 'Bombillo a consultar · ' : ''}${tonosParaCotizar[tone]}</p>` : ''}
@@ -512,7 +531,7 @@ document.addEventListener('change', event => {
   document.querySelectorAll(`[data-product="${product.id}"]`).forEach(card => {
     const picker = card.querySelector('[data-choose-tone]');
     if (picker && picker !== control) picker.value = tone;
-    card.querySelector('[data-variant-image]').src = `assets/${variantImage(product, tone)}.webp`;
+    card.querySelector('[data-variant-image]').src = variantImage(product, tone);
     const modalButton = card.matches('.detail') ? card.querySelector('[data-add]') : null;
     if (modalButton) modalButton.textContent = 'Agregar a cotización';
   });
@@ -571,6 +590,13 @@ document.addEventListener('click', event => {
   const trigger = event.target.closest('[data-add]');
   if (trigger) addProduct(trigger);
 });
+document.addEventListener('error', event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.dataset.imageFallback) return;
+  const fallback = image.dataset.imageFallback;
+  delete image.dataset.imageFallback;
+  image.src = fallback;
+}, true);
 for (const dialog of [productDialog, quoteDialog]) {
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {

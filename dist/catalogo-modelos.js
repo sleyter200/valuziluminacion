@@ -82,7 +82,7 @@ const imagenesDelMismoModelo = {
 const variantesPorModelo = new Map();
 for (const producto of catalogo) {
   if (producto.esVarianteAgrupada) continue;
-  const clave = imagenesDelMismoModelo[producto.imagen] ?? producto.imagen;
+  const clave = producto.origen ? producto.id : (imagenesDelMismoModelo[producto.imagen] ?? producto.imagen);
   const variantes = variantesPorModelo.get(clave) ?? [];
   variantes.push(producto);
   variantesPorModelo.set(clave, variantes);
