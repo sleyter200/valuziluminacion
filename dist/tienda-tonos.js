@@ -30,12 +30,15 @@ const featuredProducts = new Set(['VL-101', 'VL-102', 'VL-103', 'VL-111', 'VL-12
 const pageSize = 16;
 const compactQuoteUrlLimit = 3500;
 const productsById = new Map(catalogo.map(product => [product.id, product]));
-const displayedProducts = catalogo.filter(product => !product.esVarianteAgrupada);
+const displayedProducts = modelosCatalogo;
+const modelsById = new Map(displayedProducts.map(product => [product.id, product]));
+const recentReference = product => product.referenciaReciente ?? (product.esNovedad ? Number(product.id.slice(3)) : 0);
 const recentProducts = displayedProducts
-  .filter(product => product.esNovedad)
-  .sort((a, b) => Number(b.id.slice(3)) - Number(a.id.slice(3)))
+  .filter(product => recentReference(product))
+  .sort((a, b) => recentReference(b) - recentReference(a))
   .slice(0, 50);
 const selectedTones = new Map();
+const selectedVariants = new Map();
 const formatPrice = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
 const priceOnRequest = 'Precio a consultar';
 const phone = '593997528375';
@@ -98,8 +101,19 @@ function productPrice(product) {
 }
 
 function comparePrices(a, b, direction) {
-  return Number(a.precio === null) - Number(b.precio === null)
-    || direction * ((a.precio ?? 0) - (b.precio ?? 0));
+  const priceA = minimumPrice(a);
+  const priceB = minimumPrice(b);
+  return Number(priceA === null) - Number(priceB === null)
+    || direction * ((priceA ?? 0) - (priceB ?? 0));
+}
+
+function variantsOf(product) {
+  return product.opciones ?? [product];
+}
+
+function minimumPrice(product) {
+  const prices = variantsOf(product).map(variant => variant.precio).filter(price => price !== null);
+  return prices.length ? Math.min(...prices) : null;
 }
 
 const familySearchTerms = {
@@ -107,11 +121,21 @@ const familySearchTerms = {
   arbol: 'arboles arbolito arbolitos flores floral decoracion de interior interiores artificial cerezo',
 };
 
-const searchTerms = new Map(displayedProducts.map(product => [product.id, normalize([
+const searchTerms = new Map(catalogo.map(product => [product.id, normalize([
   product.id, product.nombre, product.categoria, product.tipo, product.resumen,
   product.palabras, familySearchTerms[product.tipo], ...product.tonos.map(tone => tonosParaCotizar[tone]),
   ...Object.values(product.variantes ?? {}).map(variant => variant.referencia), ...product.ficha.flat(),
 ].join(' ')).split(' ')]));
+
+function matchingVariants(model, words, extra) {
+  const modelTerms = normalize(model.nombre).split(' ');
+  return variantsOf(model).filter(variant =>
+    (!lightTone.value || variant.tonos.includes(lightTone.value))
+    && extra.every(control => variant.ficha.some(([key, value]) => key === control.dataset.field && value === control.value))
+    && words.every(word => modelTerms.some(term => term.startsWith(word))
+      || searchTerms.get(variant.id).some(term => term.startsWith(word)))
+  );
+}
 
 function whatsapp(message) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
@@ -171,7 +195,8 @@ function renderCollectionFilters() {
   const fields = collectionFilters[category] ?? [];
   const collection = fields.length ? productsInCategory(category) : [];
   extraFilters.innerHTML = fields.map(([key, label]) => {
-    const values = collection.flatMap(product => product.ficha.filter(([field]) => field === key).map(([, value]) => value));
+    const values = collection.flatMap(variantsOf)
+      .flatMap(product => product.ficha.filter(([field]) => field === key).map(([, value]) => value));
     const options = [...new Set(values)].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
     return `<label><span class="sr-only">Filtrar por ${key.toLocaleLowerCase('es')}</span><select data-field="${key}">
       <option value="">${label}</option>${options.map(option => `<option value="${option}">${option}</option>`).join('')}
@@ -188,11 +213,7 @@ function renderCollectionFilters() {
 function visibleProducts() {
   const words = normalize(search.value).split(' ').filter(Boolean);
   const extra = [...extraFilters.querySelectorAll('select')].filter(control => control.value);
-  const matches = productsInCategory(category).filter(product =>
-    (!lightTone.value || product.tonos.includes(lightTone.value))
-    && extra.every(control => product.ficha.some(([key, value]) => key === control.dataset.field && value === control.value))
-    && words.every(word => searchTerms.get(product.id).some(term => term.startsWith(word)))
-  );
+  const matches = productsInCategory(category).filter(product => matchingVariants(product, words, extra).length);
   const comparisons = {
     asc: (a, b) => comparePrices(a, b, 1),
     desc: (a, b) => comparePrices(a, b, -1),
@@ -236,7 +257,7 @@ function renderCatalog() {
     : `${total} ${total === 1 ? 'producto' : 'productos'}`;
   renderPages(totalPages);
   products.innerHTML = matches.length ? matches.map(product => `
-    <article class="product" data-product="${product.id}">
+    <article class="product" ${product.opciones ? '' : `data-product="${product.id}"`}>
       <button class="product-media${product.tipo === 'arbol' ? ' product-media-floral' : ''}" type="button" data-detail="${product.id}" aria-label="Ver ficha de ${product.nombre}">
         <img src="assets/${variantImage(product, selectedTone(product))}.webp" alt="" width="414" height="414" loading="lazy" data-variant-image>
       </button>
@@ -244,10 +265,13 @@ function renderCatalog() {
         <p class="category-label">${product.categoria}</p>
         <h3><button type="button" class="product-title" data-detail="${product.id}">${product.nombre}</button></h3>
         <p class="product-meta">${product.resumen}</p>
-        ${tonePicker(product)}
+        ${product.opciones ? '' : tonePicker(product)}
         <div class="product-bottom">
-          <span class="price${product.precio === null ? ' price-on-request' : ''}">${productPrice(product)}</span>
-          <button type="button" class="button outline" data-add="${product.id}" aria-label="Agregar ${product.nombre} a la cotización">${icon('plus')} Cotizar</button>
+          ${product.opciones
+            ? `<span class="product-meta">${product.opciones.length} opciones</span>
+              <button type="button" class="button outline" data-detail="${product.id}" aria-label="Ver opciones de ${product.nombre}">Ver opciones</button>`
+            : `<span class="price${product.precio === null ? ' price-on-request' : ''}">${productPrice(product)}</span>
+              <button type="button" class="button outline" data-add="${product.id}" aria-label="Agregar ${product.nombre} a la cotización">${icon('plus')} Cotizar</button>`}
         </div>
       </div>
     </article>
@@ -259,16 +283,45 @@ function renderCatalog() {
   `;
 }
 
-function openProduct(product) {
+function optionLabel(model, product) {
+  const optionFields = {
+    'colgante-globo': 'Diámetro',
+    'colgante-dorado': 'Diámetro',
+    'colgante-tela': 'Diámetro',
+    'aplique-globo': 'Diámetro del globo',
+  };
+  const field = optionFields[model.imagen];
+  if (!field) return product.nombre;
+  return product.ficha.find(([key]) => key === field)?.[1]
+    ?? product.ficha.find(([key]) => key === 'Formato')?.[1]
+    ?? 'Medida a consultar';
+}
+
+function optionPicker(model, product) {
+  if (!model.opciones) return '';
+  const options = model.opciones.map(variant =>
+    `<option value="${variant.id}" ${variant.id === product.id ? 'selected' : ''}>${optionLabel(model, variant)}</option>`
+  ).join('');
+  return `<label class="tone-picker"><span>Elige una opción</span><select data-choose-variant="${model.id}">${options}</select>${icon('chevron')}</label>`;
+}
+
+function openProduct(model, chosenVariant) {
+  const words = normalize(search.value).split(' ').filter(Boolean);
+  const extra = [...extraFilters.querySelectorAll('select')].filter(control => control.value);
+  const matching = matchingVariants(model, words, extra);
+  const preferred = selectedVariants.get(model.id) ?? model.id;
+  const product = chosenVariant ?? matching.find(variant => variant.id === preferred) ?? matching[0] ?? variantsOf(model)[0];
+  const wasOpen = productDialog.open;
   const referencePhoto = fotosDeReferencia[product.id];
   const specs = product.ficha.filter(([label]) => !product.tonos.length || !['Tono','Tono de luz','Temperatura de color'].includes(label));
   detail.innerHTML = `
     <article class="detail" data-product="${product.id}">
-      <img class="detail-image" data-variant-image src="assets/${variantImage(product, selectedTone(product))}.webp" alt="Imagen ilustrativa de ${product.nombre}" width="414" height="414">
+      <img class="detail-image" data-variant-image src="assets/${variantImage(product, selectedTone(product))}.webp" alt="Imagen ilustrativa de ${model.nombre}" width="414" height="414">
       <div class="detail-copy">
         <p class="category-label">${product.categoria} · ${product.id}</p>
-        <h2 id="detail-title">${product.nombre}</h2>
+        <h2 id="detail-title">${model.nombre}</h2>
         <p>${product.descripcion}</p>
+        ${optionPicker(model, product)}
         <dl>${specs.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
         ${tonePicker(product)}
         ${product.consultaBombillo ? `<p class="detail-note">El tono se consulta para un bombillo compatible. Confirma si viene incluido.</p>` : ''}
@@ -285,7 +338,8 @@ function openProduct(product) {
       </div>
     </article>
   `;
-  productDialog.showModal();
+  if (wasOpen) detail.querySelector('[data-choose-variant]').focus({ preventScroll: true });
+  else productDialog.showModal();
 }
 
 function entries() {
@@ -499,10 +553,19 @@ document.querySelectorAll('[data-filter-link]').forEach(link => {
 });
 products.addEventListener('click', event => {
   const trigger = event.target.closest('[data-detail]');
-  if (trigger) openProduct(productsById.get(trigger.dataset.detail));
+  if (trigger) openProduct(modelsById.get(trigger.dataset.detail));
   if (!event.target.closest('[data-reset]')) return;
   selectCategory('Todo', { clearSearch: true });
   filters.querySelector('button').focus();
+});
+detail.addEventListener('change', event => {
+  const control = event.target.closest('[data-choose-variant]');
+  if (!control) return;
+  const model = modelsById.get(control.dataset.chooseVariant);
+  const variant = model.opciones.find(option => option.id === control.value);
+  if (!variant) return;
+  selectedVariants.set(model.id, variant.id);
+  openProduct(model, variant);
 });
 document.addEventListener('click', event => {
   const trigger = event.target.closest('[data-add]');

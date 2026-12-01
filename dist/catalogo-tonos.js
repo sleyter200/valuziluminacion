@@ -178,7 +178,7 @@ const adicionales = {
   decoracion: [
     [177, 'Tira LED fría de 5 m', 13.30, 'tira-fria', 6500, { Longitud: '5 m', Uso: 'Interior' }],
     [178, 'Tira LED RGB 5 m con control', 18.90, 'tira-rgb', 'RGB', { Longitud: '5 m', Control: 'Mando remoto' }],
-    [179, 'Tira LED COB cálida 5 m', 22.90, 'neon', 3000, { Longitud: '5 m', Efecto: 'Línea de luz continua' }],
+    [179, 'Tira LED COB cálida 5 m', 22.90, 'tira-cob', 3000, { Longitud: '5 m', Efecto: 'Línea de luz continua' }],
     [180, 'Manguera LED neón flexible 5 m', 29.90, 'neon', 3000, { Longitud: '5 m', Difusor: 'Flexible' }],
     [181, 'Guirnalda de globos LED 10 m', 39.90, 'guirnalda', 3000, { Longitud: '10 m', Formato: 'Globos colgantes' }],
     [182, 'Microguirnalda LED cálida 5 m', 7.90, 'microguirnalda', 3000, { Longitud: '5 m', Formato: 'Hilo de luces' }],
@@ -321,7 +321,7 @@ const novedades = {
     [276, 'Barra compacta de emergencia de 24 LED', null, 'emergencia-lineal', 6500, { Formato: 'Barra compacta', LEDs: '24' }, 'apagón recargable'],
   ],
   decoracion: [
-    [237, 'Tira LED COB neutra 5 m', null, 'neon', 4000, { Longitud: '5 m', Efecto: 'Línea de luz continua' }, 'cinta muebles vitrinas'],
+    [237, 'Tira LED COB neutra 5 m', null, 'tira-cob', 4000, { Longitud: '5 m', Efecto: 'Línea de luz continua' }, 'cinta muebles vitrinas'],
     [277, 'Guirnalda de globos LED 5 m', null, 'guirnalda', 3000, { Longitud: '5 m', Formato: 'Globos colgantes' }, 'eventos ambiente'],
     [278, 'Microguirnalda LED cálida 10 m', null, 'microguirnalda', 3000, { Longitud: '10 m', Formato: 'Hilo de luces' }, 'eventos ambiente'],
     [279, 'Manguera LED neón flexible 3 m', null, 'neon', 4000, { Longitud: '3 m', Difusor: 'Flexible' }, 'línea luminosa'],
