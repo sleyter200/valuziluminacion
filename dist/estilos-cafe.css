@@ -242,6 +242,7 @@ dialog::backdrop { background: #100d09a8; }
 #result-count { scroll-margin-top: 12px; font-variant-numeric: tabular-nums; }
 .pagination { display: flex; align-items: center; justify-content: center; gap: 13px; margin: 28px 0 21px; }
 .page-numbers { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
+.page-gap { color: var(--subtle); padding-inline: 3px; }
 .pagination button { min-width: 40px; min-height: 42px; padding: 7px 11px; color: var(--ink); background: var(--field); border: 1px solid var(--border); border-radius: 6px; font-size: .87rem; font-weight: 640; }
 .pagination button:hover:not(:disabled), .pagination button[aria-current="page"] { color: var(--on-gold); background: var(--gold); border-color: var(--gold); }
 .pagination button:disabled { color: var(--subtle); border-color: var(--line); cursor: default; background: transparent; }

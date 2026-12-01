@@ -384,6 +384,7 @@ function agregarProductos(grupos, esNovedad = false) {
 }
 agregarProductos(adicionales);
 agregarProductos(novedades, true);
+agregarProductos(ampliacionCatalogo, true);
 
 const fotosDeReferencia = {
   'VL-215': 'floral-blanco-referencia',

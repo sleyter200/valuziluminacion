@@ -31,6 +31,10 @@ const pageSize = 16;
 const compactQuoteUrlLimit = 3500;
 const productsById = new Map(catalogo.map(product => [product.id, product]));
 const displayedProducts = catalogo.filter(product => !product.esVarianteAgrupada);
+const recentProducts = displayedProducts
+  .filter(product => product.esNovedad)
+  .sort((a, b) => Number(b.id.slice(3)) - Number(a.id.slice(3)))
+  .slice(0, 50);
 const selectedTones = new Map();
 const formatPrice = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' });
 const priceOnRequest = 'Precio a consultar';
@@ -83,10 +87,10 @@ function categoryFromUrl() {
   return categories.find(name => categorySlug(name) === slug) ?? 'Todo';
 }
 
-function matchesCategory(product, name) {
-  if (name === 'Todo') return true;
-  if (name === 'Novedades') return product.esNovedad;
-  return product.categoria === name;
+function productsInCategory(name) {
+  if (name === 'Todo') return displayedProducts;
+  if (name === 'Novedades') return recentProducts;
+  return displayedProducts.filter(product => product.categoria === name);
 }
 
 function productPrice(product) {
@@ -165,7 +169,7 @@ function tonePicker(product) {
 
 function renderCollectionFilters() {
   const fields = collectionFilters[category] ?? [];
-  const collection = displayedProducts.filter(product => product.categoria === category);
+  const collection = fields.length ? productsInCategory(category) : [];
   extraFilters.innerHTML = fields.map(([key, label]) => {
     const values = collection.flatMap(product => product.ficha.filter(([field]) => field === key).map(([, value]) => value));
     const options = [...new Set(values)].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
@@ -184,9 +188,8 @@ function renderCollectionFilters() {
 function visibleProducts() {
   const words = normalize(search.value).split(' ').filter(Boolean);
   const extra = [...extraFilters.querySelectorAll('select')].filter(control => control.value);
-  const matches = displayedProducts.filter(product =>
-    matchesCategory(product, category)
-    && (!lightTone.value || product.tonos.includes(lightTone.value))
+  const matches = productsInCategory(category).filter(product =>
+    (!lightTone.value || product.tonos.includes(lightTone.value))
     && extra.every(control => product.ficha.some(([key, value]) => key === control.dataset.field && value === control.value))
     && words.every(word => searchTerms.get(product.id).some(term => term.startsWith(word)))
   );
@@ -205,10 +208,14 @@ function renderPages(totalPages) {
     pagination.replaceChildren();
     return;
   }
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1).filter(number =>
+    totalPages <= 7 || number === 1 || number === totalPages || Math.abs(number - page) <= 1
+  );
   pagination.innerHTML = `
     <button type="button" data-page="${page - 1}" ${page === 1 ? 'disabled' : ''}>Anterior</button>
-    <div class="page-numbers">${Array.from({ length: totalPages }, (_, i) => `
-      <button type="button" data-page="${i + 1}" aria-label="Página ${i + 1}" ${page === i + 1 ? 'aria-current="page"' : ''}>${i + 1}</button>
+    <div class="page-numbers">${pageNumbers.map((number, index) => `
+      ${number - pageNumbers[index - 1] > 1 ? '<span class="page-gap" aria-hidden="true">…</span>' : ''}
+      <button type="button" data-page="${number}" aria-label="Página ${number}" ${page === number ? 'aria-current="page"' : ''}>${number}</button>
     `).join('')}</div>
     <button type="button" data-page="${page + 1}" ${page === totalPages ? 'disabled' : ''}>Siguiente</button>
   `;
@@ -418,7 +425,7 @@ function selectCategory(name, { clearSearch = false, syncUrl = true } = {}) {
 }
 
 filters.innerHTML = categories.map(name => {
-  const count = displayedProducts.filter(product => matchesCategory(product, name)).length;
+  const count = productsInCategory(name).length;
   return `<button class="filter" type="button" data-category="${name}">${name}<span aria-hidden="true">${count}</span></button>`;
 }).join('');
 filters.addEventListener('click', event => {
