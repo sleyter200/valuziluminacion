@@ -21,7 +21,7 @@ function icon(name) {
 
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
 
-const categories = ['Todo', 'Novedades', 'Referencias en Ecuador', 'Lámparas', 'Apliques', 'Paneles y spots', 'Focos', 'Exterior', 'Solar', 'Emergencia', 'Decoración LED', 'Perfiles para cintas LED', 'Árboles decorativos', 'Comercial e industrial', 'Accesorios'];
+const categories = ['Todo', 'Novedades', 'Lámparas', 'Apliques', 'Paneles y spots', 'Focos', 'Exterior', 'Solar', 'Emergencia', 'Decoración LED', 'Perfiles para cintas LED', 'Árboles decorativos', 'Comercial e industrial', 'Accesorios'];
 const collectionFilters = {
   'Perfiles para cintas LED': [['Montaje', 'Todos los montajes'], ['Longitud', 'Todas las longitudes']],
   'Árboles decorativos': [['Color', 'Todos los colores'], ['Altura', 'Todas las alturas'], ['Ambiente', 'Todos los ambientes'], ['Forma', 'Todas las formas']],
@@ -47,7 +47,6 @@ const maxQuantity = 99;
 const filters = document.querySelector('#filters');
 const products = document.querySelector('#products');
 const resultCount = document.querySelector('#result-count');
-const ecuadorNote = document.querySelector('#ecuador-note');
 const search = document.querySelector('#product-search');
 const sort = document.querySelector('#sort');
 const lightTone = document.querySelector('#light-tone');
@@ -94,7 +93,6 @@ function categoryFromUrl() {
 function productsInCategory(name) {
   if (name === 'Todo') return displayedProducts;
   if (name === 'Novedades') return recentProducts;
-  if (name === 'Referencias en Ecuador') return displayedProducts.filter(product => product.origen);
   return displayedProducts.filter(product => product.categoria === name);
 }
 
@@ -118,6 +116,12 @@ function minimumPrice(product) {
   return prices.length ? Math.min(...prices) : null;
 }
 
+function modelPrice(product) {
+  if (!product.opciones) return productPrice(product);
+  const minimum = minimumPrice(product);
+  return minimum === null ? priceOnRequest : `Desde ${formatPrice.format(minimum)}`;
+}
+
 const familySearchTerms = {
   perfilLed: 'riel rieles canal canales perfiles cinta cintas tira tiras led difusor aluminio',
   arbol: 'arboles arbolito arbolitos flores floral decoracion de interior interiores artificial cerezo',
@@ -125,7 +129,7 @@ const familySearchTerms = {
 
 const searchTerms = new Map(catalogo.map(product => [product.id, normalize([
   product.id, product.nombre, product.categoria, product.tipo, product.resumen,
-  product.palabras, product.origen?.comercio, familySearchTerms[product.tipo], ...product.tonos.map(tone => tonosParaCotizar[tone]),
+  product.palabras, familySearchTerms[product.tipo], ...product.tonos.map(tone => tonosParaCotizar[tone]),
   ...Object.values(product.variantes ?? {}).map(variant => variant.referencia), ...product.ficha.flat(),
 ].join(' ')).split(' ')]));
 
@@ -259,7 +263,6 @@ function renderPages(totalPages) {
 }
 
 function renderCatalog() {
-  ecuadorNote.hidden = category !== 'Referencias en Ecuador';
   filters.querySelectorAll('button').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.category === category));
   });
@@ -284,11 +287,10 @@ function renderCatalog() {
         <p class="product-meta">${product.resumen}</p>
         ${product.opciones ? '' : tonePicker(product)}
         <div class="product-bottom">
+          <span class="price${product.opciones ? ' price-from' : product.precio === null ? ' price-on-request' : ''}">${modelPrice(product)}</span>
           ${product.opciones
-            ? `<span class="product-meta">${product.opciones.length} opciones</span>
-              <button type="button" class="button outline" data-detail="${product.id}" aria-label="Ver opciones de ${product.nombre}">Ver opciones</button>`
-            : `<span class="price${product.precio === null ? ' price-on-request' : ''}">${productPrice(product)}</span>
-              <button type="button" class="button outline" data-add="${product.id}" aria-label="Agregar ${product.nombre} a la cotización">${icon('plus')} Cotizar</button>`}
+            ? `<button type="button" class="button outline" data-detail="${product.id}" aria-label="Ver opciones de ${product.nombre}">Ver opciones</button>`
+            : `<button type="button" class="button outline" data-add="${product.id}" aria-label="Agregar ${product.nombre} a la cotización">${icon('plus')} Cotizar</button>`}
         </div>
       </div>
     </article>
@@ -349,7 +351,6 @@ function openProduct(model, chosenVariant) {
         <p class="detail-note">${product.precio === null
           ? 'Confirma el modelo, el precio y la disponibilidad con ventas.'
           : 'Especificaciones y precio de referencia. Confirma el modelo disponible.'}</p>
-        ${product.origen ? `<p class="detail-note"><a class="source-link" href="${product.origen.url}" target="_blank" rel="noopener noreferrer">Ver ficha en ${product.origen.comercio}</a>. Disponibilidad consultada el 1 de diciembre de 2026.</p>` : ''}
         ${referencePhoto ? `<details class="detail-reference"><summary>Ver foto de referencia</summary>
           <img src="assets/${referencePhoto}.webp" alt="Foto de referencia de la floración del ${product.nombre}" width="690" height="920" loading="lazy">
         </details>` : ''}

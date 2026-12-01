@@ -108,10 +108,10 @@ h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.055em; }
 .product-bottom { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 17px; }
 .price { color: var(--accent); font-size: 1.17rem; font-weight: 800; white-space: nowrap; }
 .price-on-request { font-size: .87rem; line-height: 1.2; white-space: normal; }
+.price-from { font-size: 1rem; line-height: 1.2; white-space: normal; }
 .product-bottom .button { padding: 8px 11px; min-height: 39px; font-size: .85rem; }
 .product-bottom .button svg { width: 14px; height: 14px; }
 .catalog-note { margin-top: 7px; color: var(--subtle); font-size: .88rem; }
-.source-link { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
 .no-products { grid-column: 1 / -1; text-align: center; padding: 65px 20px; border: 1px dashed var(--border); border-radius: 10px; }
 .no-products p { margin: 6px 0 16px; color: var(--subtle); }
 .project-section { padding: 0 0 70px; }
